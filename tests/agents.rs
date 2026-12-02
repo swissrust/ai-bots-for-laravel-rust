@@ -20,7 +20,7 @@ fn configure(test: &'static str) -> Application {
             ("AI_BOTS_STORAGE", test),
             ("AI_BOTS_BLOCK", "training"),
             ("AI_BOTS_MAIL_TO", "web@shop.example"),
-            ("MCP_TOKEN", "agent"),
+            ("MCP_TOKEN", "agent-agent-agent-agent-agent-agent"),
         ])
         .with_providers(|providers| {
             providers.add(AiBotsServiceProvider);
@@ -49,7 +49,7 @@ fn quiet() -> Application {
 async fn tool(app: &Application, name: &str, arguments: Value) -> Value {
     let answer: Value = app
         .post("/api/mcp")
-        .header("authorization", "Bearer agent")
+        .header("authorization", "Bearer agent-agent-agent-agent-agent-agent")
         .json(json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": arguments } }))
         .await
         .assert_ok()
