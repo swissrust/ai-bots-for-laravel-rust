@@ -1,0 +1,19 @@
+[package]
+name = "ai-bots-for-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Recognizes the crawlers of AI companies in your Laravel for Rust application, and lets you decide: log them, block the ones that train models, or tell them in robots.txt."
+license = "MIT"
+repository = "https://github.com/swissrust/ai-bots-for-laravel-rust"
+readme = "README.md"
+keywords = ["laravel", "ai", "crawler", "bots", "robots-txt"]
+categories = ["web-programming"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
+
+[lib]
+name = "ai_bots"
+
+[dependencies]
+laravel-rust = { version = "0.1", default-features = false }
+tracing = "0.1"
