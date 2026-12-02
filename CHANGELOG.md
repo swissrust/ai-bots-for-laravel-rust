@@ -4,4 +4,8 @@ All notable changes to this package are documented here. The package follows [se
 
 ## 0.1.0
 
+- Statistics by day: the requests of each bot and how many were refused, kept for 90 days. `ai_bots::stats(days)` reads them.
+- `ai-bots:report` shows them, and with `--mail` sends them to the addresses in `AI_BOTS_MAIL_TO`, through the framework's notifications.
+- Tools for AI agents through `mcp-for-laravel-rust`: `ai_bots_stats`, `ai_bots_detect`.
+- An agent skill, installed by `mcp:install`.
 - The first version: `detect` and the list of known AI bots with their operators and purposes, a middleware that logs them and refuses the purposes you block, `robots_txt`, and the `ai-bots:list` and `ai-bots:robots` commands.

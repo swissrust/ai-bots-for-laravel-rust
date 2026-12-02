@@ -1,13 +1,16 @@
 use laravel::config::Section;
+use laravel::container::Inject;
 use laravel::http::{Next, Request, Response, middleware};
 
 use crate::bots::detect;
 use crate::config::AiBotsConfig;
+use crate::stats::Counter;
 
 /// Logs the AI bot a request comes from, and refuses it when its purpose is blocked.
 #[middleware]
 pub async fn recognize(
     config: Section<AiBotsConfig>,
+    counter: Inject<Counter>,
     request: Request,
     next: Next,
 ) -> laravel::Result<Response> {
@@ -25,6 +28,8 @@ pub async fn recognize(
             "AI bot"
         );
 
+        counter.count(bot.name, refused);
+
         if refused {
             laravel::abort!(403);
         }
@@ -37,6 +42,7 @@ pub async fn recognize(
             .find(|part| lowered.contains(part))
         {
             tracing::info!(target: "ai_bots", bot = part, refused = true, path = request.path(), "AI bot");
+            counter.count(&part, true);
             laravel::abort!(403);
         }
     }

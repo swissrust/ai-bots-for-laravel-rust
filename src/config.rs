@@ -23,6 +23,13 @@ pub struct AiBotsConfig {
     /// header, and only some crawlers read it.
     #[env("AI_BOTS_NOAI_HEADER", default = false)]
     pub noai_header: bool,
+    /// Where the statistics are kept, relative to the storage directory.
+    #[env("AI_BOTS_STORAGE", default = "ai-bots".to_owned())]
+    pub storage: String,
+    /// Who receives the summary by email when `ai-bots:report` runs with `--mail`: one or more
+    /// addresses, separated by commas.
+    #[env("AI_BOTS_MAIL_TO")]
+    pub mail_to: Option<String>,
 }
 
 impl AiBotsConfig {

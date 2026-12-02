@@ -103,6 +103,54 @@ Use it to count AI traffic, to serve a shorter page, or to show assistants a ver
 - **The list ages.** New bots appear every few months. The list holds the ones their operators documented when this version was released; add newer ones with `AI_BOTS_ALSO_BLOCK`, and update the package.
 - **A refused request still reaches your application.** It costs no session, no database, and no rendering, but against a crawler that hammers a site, block at the network in front of it too.
 
+## Statistics
+
+Every recognized bot is counted by day, with how many of its requests were refused:
+
+```sh
+laravel ai-bots:report --days 7
+```
+
+```rust
+let week = ai_bots::stats(7).await?;
+
+week.requests();  // from all bots
+week.refused();
+week.busiest();   // [("GPTBot", Visits { requests: 412, refused: 412 }), ...]
+```
+
+Days are counted in UTC, and kept for 90 days in `storage/ai-bots`. Each process writes its own file every 15 seconds, so the numbers cover every server and worker on the machine.
+
+### By email
+
+With `--mail`, the report is sent to the addresses in `AI_BOTS_MAIL_TO`, through the framework's [notifications](https://laravel.com/rust/docs/notifications) and your application's mailer:
+
+```ini
+AI_BOTS_MAIL_TO=web@example.com
+```
+
+```rust
+schedule.command("ai-bots:report --days 7 --yesterday --mail").weekly().mondays().at("07:00");
+```
+
+`--unless-quiet` sends nothing when no bot came by, and `--mail-to` sends to other addresses. To notify your own `User`, write a notification in your application and build its email with `ai_bots::SummaryNotification::new(stats).message()`.
+
+## AI agents
+
+With [MCP for Laravel Rust](https://github.com/swissrust/mcp-for-laravel-rust) in your application, Claude Code and other agents can use the package:
+
+```sh
+cargo add mcp-for-laravel-rust
+laravel mcp:install
+```
+
+| Tool | |
+| --- | --- |
+| `ai_bots_stats` | Which AI bots came by, and how often |
+| `ai_bots_detect` | Which AI bot a user agent belongs to |
+
+`mcp:install` also writes a [skill](skills/ai-bots/SKILL.md) that tells coding agents how to use this package.
+
 ## License
 
 AI Bots for Laravel Rust is open-source software licensed under the [MIT license](LICENSE.md).

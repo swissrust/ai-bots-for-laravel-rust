@@ -4,6 +4,7 @@ use laravel::foundation::ServiceProvider;
 
 use crate::config::AiBotsConfig;
 use crate::middleware::recognize;
+use crate::stats::Counter;
 
 /// Registers the middleware that recognizes AI bots, and the package's commands.
 ///
@@ -25,10 +26,25 @@ impl ServiceProvider for AiBotsServiceProvider {
 
     fn register(&self, app: &mut Registrar) {
         app.discover(env!("CARGO_CRATE_NAME"));
+        crate::tools::register();
+        mcp::skill("ai-bots", include_str!("../skills/ai-bots/SKILL.md"));
 
-        if app.config().section::<AiBotsConfig>().enabled {
+        let config = app.config().section::<AiBotsConfig>().clone();
+        let counter = Counter::new(app.config().app.storage_path(&config.storage));
+        app.instance(counter);
+        app.ticks().every(WRITE_DOWN_EVERY, write_down).name(TICK);
+
+        if config.enabled {
             // Global, so a refused bot costs no session, no database, and no rendering.
             app.middleware().prepend(recognize);
         }
     }
+}
+
+/// The name of the tick that writes down what was counted.
+pub(crate) const TICK: &str = "ai-bots:record";
+const WRITE_DOWN_EVERY: std::time::Duration = std::time::Duration::from_secs(15);
+
+async fn write_down(counter: laravel::container::Inject<Counter>) -> laravel::Result<()> {
+    Ok(counter.write_down()?)
 }

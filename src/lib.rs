@@ -43,10 +43,27 @@ mod bots;
 mod commands;
 mod config;
 mod middleware;
+mod notification;
 mod provider;
 mod robots;
+mod stats;
+mod tools;
 
 pub use bots::{BOTS, Bot, Purpose, detect};
 pub use config::AiBotsConfig;
+pub use notification::{Recipient, SummaryNotification};
 pub use provider::AiBotsServiceProvider;
 pub use robots::robots_txt;
+pub use stats::{Stats, Visits};
+
+/// Which AI bots came by in the last `days` days, today included. Days are counted in UTC, and
+/// kept for 90.
+///
+/// # Errors
+///
+/// Fails when [`AiBotsServiceProvider`] isn't registered.
+pub async fn stats(days: u64) -> laravel::Result<Stats> {
+    Ok(laravel::container::resolve::<stats::Counter>()
+        .await?
+        .stats(days, 0))
+}
