@@ -2,6 +2,10 @@
 
 All notable changes to this package are documented here. The package follows [semantic versioning](https://semver.org).
 
+## 1.0.1
+
+The first version numbered as stable. An audit of the package found nothing to fix.
+
 ## 0.1.0
 
 - Statistics by day: the requests of each bot and how many were refused, kept for 90 days. `ai_bots::stats(days)` reads them.
