@@ -149,6 +149,8 @@ laravel mcp:install
 | `ai_bots_stats` | Which AI bots came by, and how often |
 | `ai_bots_detect` | Which AI bot a user agent belongs to |
 
+A caller with a token of its own (`MCP_TOKENS`) needs an ability for these tools: `ai-bots.read` for `ai_bots_stats`, `ai_bots_detect`. The owner of `MCP_TOKEN` and `mcp:serve` at the terminal may call them all.
+
 `mcp:install` also writes a [skill](skills/ai-bots/SKILL.md) that tells coding agents how to use this package.
 
 ## License
