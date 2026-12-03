@@ -2,6 +2,10 @@
 
 All notable changes to this package are documented here. The package follows [semantic versioning](https://semver.org).
 
+## 1.1.1
+
+- `days` of `ai_bots_stats` is declared as a whole number. Before, `2.0` was read as the default without a word.
+
 ## 1.1.0
 
 - The tools for agents need an ability from callers with a token of their own: `ai-bots.read` for `ai_bots_stats`, `ai_bots_detect`. Nothing changes for `MCP_TOKEN` and for `mcp:serve`.

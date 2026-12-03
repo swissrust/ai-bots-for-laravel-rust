@@ -5,7 +5,7 @@ description: Recognizes, counts, and optionally refuses the crawlers of AI compa
 
 # AI bots
 
-The `ai_bots` crate is a global middleware, first in line. It recognizes AI bots by their user agent, logs each request (target `ai_bots`, message `AI bot`, with `bot=`, `purpose=`, `refused=`, and `path=`), counts it, and answers `403 Forbidden` when the bot's purpose is blocked. Out of the box it refuses none.
+The `ai_bots` crate is a global middleware, first in line. It recognizes AI bots by their user agent, logs each request (target `ai_bots`, message `AI bot`, with `bot=`, `operator=`, `purpose=`, `refused=`, and `path=`), counts it, and answers `403 Forbidden` when the bot's purpose is blocked. Out of the box it refuses none.
 
 | Purpose | The bot | Examples |
 | --- | --- | --- |
@@ -104,8 +104,10 @@ schedule.command("ai-bots:report --days 7 --yesterday --mail").weekly().mondays(
 
 | Tool | Arguments | |
 | --- | --- | --- |
-| `ai_bots_stats` | `days` (7 by default, 90 at most) | `from`, `to`, `requests`, `refused`, and `bots`, the busiest first |
+| `ai_bots_stats` | `days` (a whole number, 7 by default, 90 at most) | `from`, `to`, `requests`, `refused`, and `bots`, the busiest first, each with `bot`, `requests`, and `refused` |
 | `ai_bots_detect` | `user_agent` | `ai_bot`, and for a known bot `name`, `operator`, `purpose` |
+
+Both need the ability `ai-bots.read`. In the tool's answer `bots` is a list; in `ai-bots:report --json` it is an object by name, without the totals. `ai_bots_detect` answers `ai_bot: false` for a user agent that only matches `AI_BOTS_ALSO_BLOCK`, though such a request is refused and counted under the part in lower case.
 
 To answer "which AI bots visit us": `ai_bots_stats`. To decide what to block: read the purposes of the busiest bots, propose `AI_BOTS_BLOCK`, and let the user set it. To explain a line in an access log: `ai_bots_detect` with its user agent.
 

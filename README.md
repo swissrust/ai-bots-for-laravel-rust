@@ -85,7 +85,7 @@ Out of the box, the package logs every AI bot it sees and refuses none. Read the
 | `AI_BOTS_STORAGE` | `ai-bots` | Where the statistics are kept, relative to the storage directory. |
 | `AI_BOTS_MAIL_TO` | | Who receives the report of `ai-bots:report --mail`, separated by commas. |
 
-A typical choice: refuse the bots that train, except one you have an agreement with, and a new one the package doesn't know yet:
+A typical choice: refuse the bots that train, except one you have an agreement with, and also refuse a new one the package doesn't know yet:
 
 ```ini
 AI_BOTS_BLOCK=training
@@ -93,7 +93,7 @@ AI_BOTS_ALLOW=ClaudeBot
 AI_BOTS_ALSO_BLOCK=NewCrawler
 ```
 
-`AI_BOTS_ALSO_BLOCK` can't refuse a bot the package knows. A user agent the package recognizes is judged by its purpose and by `AI_BOTS_ALLOW`, and `AI_BOTS_ALSO_BLOCK` is not consulted for it. A match is case-insensitive, and is logged and counted under the part in lower case, here `newcrawler`.
+`AI_BOTS_ALSO_BLOCK` can't refuse a bot the package knows: a user agent the package recognizes is judged by its purpose and by `AI_BOTS_ALLOW` alone. A match is case-insensitive, and is logged and counted under the part in lower case, here `newcrawler`.
 
 `ai-bots:list` shows every bot the package knows, and what your configuration does with it. With the three lines above, it starts like this:
 
@@ -194,13 +194,6 @@ async fn article(request: Request) -> &'static str {
 
 Use it to count AI traffic, to serve a lighter page, or to set another cache policy. Whatever you do must be harmless when the name is a lie, because anyone can send `ChatGPT-User` as a user agent. Never give a bot what an ordinary visitor wouldn't get, such as the text behind a paywall.
 
-## What it can't do
-
-- **A user agent is whatever the sender writes.** A crawler that calls itself Safari isn't recognized, and the companies that ignore `robots.txt` are the ones that do this. The package handles the bots that say who they are, which are the large ones. For the rest, see [Firewall for Laravel Rust](https://github.com/swissrust/firewall-for-laravel-rust).
-- **Anyone may claim to be a bot.** The package doesn't check that a request named GPTBot comes from OpenAI's addresses. For refusing, that doesn't matter: whoever lies gets less. Don't *grant* anything on the name alone.
-- **The list ages.** New bots appear every few months. The list holds the ones their operators documented when this version was released; refuse newer ones with `AI_BOTS_ALSO_BLOCK`, and update the package.
-- **A refused request still reaches your application.** It costs no session, no database, and no rendering, but against a crawler that hammers a site, block at the network in front of it too.
-
 ## Statistics
 
 Every recognized bot is counted by day, with how many of its requests were refused:
@@ -276,12 +269,19 @@ laravel mcp:install
 
 | Tool | |
 | --- | --- |
-| `ai_bots_stats` | Which AI bots came by, and how often |
-| `ai_bots_detect` | Which AI bot a user agent belongs to |
+| `ai_bots_stats` | Which AI bots came by in the last `days` (7 by default, 90 at most), how often, and how many requests were refused |
+| `ai_bots_detect` | Which AI bot a `user_agent` belongs to, who runs it, and its purpose |
 
-A caller with a token of its own (`MCP_TOKENS`) needs an ability for these tools: `ai-bots.read` for `ai_bots_stats`, `ai_bots_detect`. The owner of `MCP_TOKEN` and `mcp:serve` at the terminal may call them all.
+A caller with a token of its own (`MCP_TOKENS`) needs the ability `ai-bots.read` for both tools. The owner of `MCP_TOKEN` and `mcp:serve` at the terminal need none.
 
 `mcp:install` also writes a [skill](skills/ai-bots/SKILL.md) that tells coding agents how to use this package.
+
+## What it can't do
+
+- **A user agent is whatever the sender writes.** A crawler that calls itself Safari isn't recognized, and the companies that ignore `robots.txt` are the ones that do this. The package handles the bots that say who they are, which are the large ones. For the rest, see [Firewall for Laravel Rust](https://github.com/swissrust/firewall-for-laravel-rust).
+- **Anyone may claim to be a bot.** The package doesn't check that a request named GPTBot comes from OpenAI's addresses. For refusing, that doesn't matter: whoever lies gets less. Don't *grant* anything on the name alone.
+- **The list ages.** New bots appear every few months. The list holds the ones their operators documented when this version was released; refuse newer ones with `AI_BOTS_ALSO_BLOCK`, and update the package.
+- **A refused request still reaches your application.** It costs no session, no database, and no rendering, but against a crawler that hammers a site, block at the network in front of it too.
 
 ## License
 

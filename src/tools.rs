@@ -10,7 +10,7 @@ pub(crate) fn register() {
             "Which AI bots (crawlers that collect training data, AI search engines, and assistants that fetch \
              pages for their users) visited the application, how many requests each sent, and how many were refused.",
         )
-        .optional_number("days", "How many days to sum, ending today. 7 when left out, 90 at most. Days are counted in UTC.")
+        .optional_integer("days", "How many days to sum, ending today. 7 when left out, 90 at most. Days are counted in UTC.")
         .requires("ai-bots.read")
         .handle(|arguments| async move {
             let stats = crate::stats(arguments["days"].as_u64().unwrap_or(7)).await.map_err(|error| error.to_string())?;

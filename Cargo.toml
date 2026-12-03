@@ -1,6 +1,6 @@
 [package]
 name = "ai-bots-for-laravel-rust"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Recognizes the crawlers of AI companies in your Laravel for Rust application, and lets you decide: log them, block the ones that train models, or tell them in robots.txt."
